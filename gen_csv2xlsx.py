@@ -80,6 +80,25 @@ def format_worksheet(worksheet, freeze=True, has_description=True):
         cell.fill = header_fill
         cell.alignment = header_alignment
         cell.border = thin_border
+
+    description_column = next(
+        (cell.column for cell in worksheet[1] if cell.value == "Description"),
+        None,
+    )
+    if description_column is not None and worksheet.max_row >= 2:
+        description_alignment = Alignment(
+            wrap_text=True,
+            horizontal="center",
+            vertical="center",
+        )
+        for (cell,) in worksheet.iter_rows(
+            min_row=2,
+            max_row=worksheet.max_row,
+            min_col=description_column,
+            max_col=description_column,
+        ):
+            if cell.value is not None and cell.value != "":
+                cell.alignment = description_alignment
     
     # Freeze panes if requested
     if freeze:
